@@ -1,0 +1,5 @@
+{"id": "aapl-risk-supply", "question": "What risks does Apple disclose about supply chain or manufacturing?", "companies": ["AAPL"], "sections": ["risk_factors"], "must_include_all": ["supply"], "must_include_any": ["manufactur", "supplier", "component"]}
+{"id": "msft-mda-cloud", "question": "How does Microsoft describe cloud or Azure growth in MD&A?", "companies": ["MSFT"], "sections": ["mda"], "must_include_any": ["cloud", "azure"]}
+{"id": "aapl-business-products", "question": "What products or services does Apple describe in its business overview?", "companies": ["AAPL"], "sections": ["business"], "must_include_any": ["iphone", "ipad", "mac", "services", "product"]}
+{"id": "msft-risk-security", "question": "What cybersecurity or security risks does Microsoft disclose?", "companies": ["MSFT"], "sections": ["risk_factors"], "must_include_any": ["security", "cyber"]}
+{"id": "aapl-mda-services", "question": "How does Apple discuss revenue in management discussion and analysis?", "companies": ["AAPL"], "sections": ["mda"], "must_include_any": ["revenue", "net sales", "services"]}

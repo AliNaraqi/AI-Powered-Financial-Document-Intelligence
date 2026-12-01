@@ -1,0 +1,154 @@
+# Versioned us-gaap tag registry. List order is priority.
+# A metric with no matching tag is flagged. It is not filled in.
+# Derived metrics are defined here and calculated in a later phase.
+mapping_version: "2026-12-01"
+taxonomy: us-gaap
+
+metrics:
+  - name: revenue
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - RevenueFromContractWithCustomerExcludingAssessedTax
+      - SalesRevenueNet
+      - Revenues
+      - RevenueFromContractWithCustomerIncludingAssessedTax
+  - name: cost_of_revenue
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - CostOfRevenue
+      - CostOfGoodsAndServicesSold
+  - name: gross_profit
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - GrossProfit
+  - name: operating_income
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - OperatingIncomeLoss
+  - name: net_income
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - NetIncomeLoss
+  - name: research_and_development
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - ResearchAndDevelopmentExpense
+  - name: selling_general_and_admin
+    statement: income_statement
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - SellingGeneralAndAdministrativeExpense
+  - name: earnings_per_share_diluted
+    statement: income_statement
+    period_type: duration
+    unit: USD/shares
+    sign: as_reported
+    tags:
+      - EarningsPerShareDiluted
+  - name: assets
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - Assets
+  - name: liabilities
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - Liabilities
+  - name: equity
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - StockholdersEquity
+      - StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest
+  - name: cash_and_equivalents
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - CashAndCashEquivalentsAtCarryingValue
+  - name: current_assets
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - AssetsCurrent
+  - name: current_liabilities
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - LiabilitiesCurrent
+  - name: total_debt
+    statement: balance_sheet
+    period_type: instant
+    unit: USD
+    sign: as_reported
+    tags:
+      - DebtLongtermAndShorttermCombinedAmount
+      - LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+  - name: operating_cash_flow
+    statement: cash_flow
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - NetCashProvidedByUsedInOperatingActivities
+  - name: investing_cash_flow
+    statement: cash_flow
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - NetCashProvidedByUsedInInvestingActivities
+  - name: financing_cash_flow
+    statement: cash_flow
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - NetCashProvidedByUsedInFinancingActivities
+  - name: capital_expenditures
+    statement: cash_flow
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    tags:
+      - PaymentsToAcquirePropertyPlantAndEquipment
+  - name: free_cash_flow
+    statement: cash_flow
+    period_type: duration
+    unit: USD
+    sign: as_reported
+    derived: true
+    formula: operating_cash_flow - capital_expenditures
+    tags: []

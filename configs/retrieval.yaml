@@ -1,0 +1,28 @@
+chunker_version: "section-windows-v1"
+embedding_version: "hashing-bow-384-v1"
+reranker_version: "lexical-overlap-v1"
+
+chunking:
+  target_chars: 2800   # ~700 tokens at ~4 chars/token
+  overlap_chars: 400   # ~100 tokens
+  min_chars: 200
+
+retrieval:
+  semantic_candidates: 20
+  keyword_candidates: 20
+  final_passages: 5
+  rrf_k: 60
+
+filters:
+  default_sections:
+    - business
+    - risk_factors
+    - mda
+    - financial_statements
+    - legal_proceedings
+    - market_risk
+
+index:
+  directory: data/processed/faiss
+  index_name: passages.faiss
+  meta_name: passages_meta.json

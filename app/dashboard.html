@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FinSight</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --ink: #1c2430;
+      --muted: #5d6b7c;
+      --line: #d5cfc3;
+      --panel: rgba(255,255,255,0.72);
+      --accent: #0f6e56;
+      --accent-2: #b45309;
+      --danger: #9f1239;
+      --shadow: 0 18px 50px rgba(28, 36, 48, 0.08);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --sans: "Avenir Next", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(15,110,86,0.12), transparent 32%),
+        radial-gradient(circle at top right, rgba(180,83,9,0.10), transparent 28%),
+        linear-gradient(180deg, #f7f3ea 0%, #ebe4d7 100%);
+      min-height: 100vh;
+    }
+    header {
+      padding: 28px 32px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .sub { color: var(--muted); margin-top: 8px; max-width: 42rem; }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav button, button.primary, button.ghost {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font: inherit;
+    }
+    nav button.active, button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    main { padding: 12px 32px 48px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(213,207,195,0.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .controls, .kpis, .grid-2 {
+      display: grid;
+      gap: 16px;
+    }
+    .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 16px 0; }
+    .grid-2 { grid-template-columns: 1.2fr 0.8fr; }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+    select, input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      background: white;
+      color: var(--ink);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .kpi h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .kpi .value { margin-top: 10px; font-family: var(--serif); font-size: 28px; }
+    .kpi .meta { margin-top: 6px; color: var(--muted); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+    .stack { display: grid; gap: 16px; }
+    .answer {
+      white-space: pre-wrap;
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    .warn { color: var(--danger); }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+    @media (max-width: 980px) {
+      .controls, .kpis, .grid-2 { grid-template-columns: 1fr 1fr; }
+      header, main { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 640px) {
+      .controls, .kpis, .grid-2 { grid-template-columns: 1fr; }
+      .brand { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">FinSight</div>
+      <div class="sub">Local SEC research for Apple and Microsoft. Numbers come from reported facts. Disclosures keep filing links.</div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="comparison">Comparison</button>
+      <button data-tab="assistant">Assistant</button>
+      <button data-tab="filings">Filings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="overview" class="stack">
+      <div class="panel controls">
+        <label>Company
+          <select id="ov-company"><option>AAPL</option><option>MSFT</option></select>
+        </label>
+        <label>Fiscal year
+          <select id="ov-year">
+            <option>2021</option><option>2022</option><option>2023</option>
+            <option selected>2024</option><option>2025</option>
+          </select>
+        </label>
+        <label>Statement
+          <select id="ov-statement">
+            <option value="income">Income</option>
+            <option value="balance">Balance</option>
+            <option value="cash">Cash flow</option>
+          </select>
+        </label>
+        <label>&nbsp;<button class="primary" id="ov-load">Load</button></label>
+      </div>
+      <div class="kpis">
+        <div class="panel kpi"><h3>Revenue</h3><div class="value" id="kpi-revenue">—</div><div class="meta" id="kpi-revenue-meta"></div></div>
+        <div class="panel kpi"><h3>Net income</h3><div class="value" id="kpi-net">—</div><div class="meta" id="kpi-net-meta"></div></div>
+        <div class="panel kpi"><h3>Net margin</h3><div class="value" id="kpi-margin">—</div><div class="meta" id="kpi-margin-meta"></div></div>
+        <div class="panel kpi"><h3>Free cash flow</h3><div class="value" id="kpi-fcf">—</div><div class="meta" id="kpi-fcf-meta"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><canvas id="ov-chart" height="140"></canvas></div>
+        <div class="panel"><table id="ov-table"><thead><tr><th>Line</th><th>Value</th><th>Period end</th><th>Fact</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="comparison" class="stack hidden">
+      <div class="panel controls">
+        <label>Companies
+          <select id="cmp-companies" multiple size="2">
+            <option selected>AAPL</option><option selected>MSFT</option>
+          </select>
+        </label>
+        <label>Metrics
+          <select id="cmp-metrics" multiple size="4">
+            <option selected>revenue</option>
+            <option selected>net_margin</option>
+            <option>free_cash_flow</option>
+            <option>revenue_growth</option>
+          </select>
+        </label>
+        <label>Years
+          <select id="cmp-years" multiple size="4">
+            <option>2023</option><option selected>2024</option><option selected>2025</option>
+          </select>
+        </label>
+        <label>&nbsp;
+          <div style="display:flex;gap:8px;">
+            <button class="primary" id="cmp-load">Compare</button>
+            <button class="ghost" id="cmp-csv">CSV</button>
+          </div>
+        </label>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><canvas id="cmp-chart" height="160"></canvas></div>
+        <div class="panel"><table id="cmp-table"><thead><tr><th>Company</th><th>Metric</th><th>Year</th><th>Value</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel muted" id="cmp-warnings"></div>
+    </section>
+
+    <section id="assistant" class="stack hidden">
+      <div class="panel stack">
+        <label>Question
+          <textarea id="ask-q">Compare Apple and Microsoft net margin for FY2024</textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="primary" id="ask-run">Ask</button>
+          <button class="ghost" data-example="What was Apple revenue in FY2024?">Revenue</button>
+          <button class="ghost" data-example="What risks does Apple disclose about supply chain?">Risks</button>
+          <button class="ghost" data-example="Compare Apple and Microsoft free cash flow for FY2024 and FY2025">FCF</button>
+        </div>
+        <div class="answer" id="ask-answer"></div>
+        <div class="muted" id="ask-meta"></div>
+      </div>
+    </section>
+
+    <section id="filings" class="stack hidden">
+      <div class="panel controls">
+        <label>Company
+          <select id="fil-company"><option value="">All</option><option>AAPL</option><option>MSFT</option></select>
+        </label>
+        <label>Form
+          <select id="fil-form"><option value="">All</option><option>10-K</option><option>10-Q</option></select>
+        </label>
+        <label>Search disclosures
+          <input id="fil-query" placeholder="supply chain, Azure, litigation" />
+        </label>
+        <label>&nbsp;<button class="primary" id="fil-load">Search</button></label>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><table id="fil-table"><thead><tr><th>Ticker</th><th>Form</th><th>Year</th><th>Filed</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+        <div class="panel stack" id="fil-hits"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const money = (value) => {
+      if (value === null || value === undefined || value === "") return "—";
+      const n = Number(value);
+      if (Number.isNaN(n)) return String(value);
+      if (Math.abs(n) >= 1e9) return `$${(n/1e9).toFixed(2)}B`;
+      if (Math.abs(n) >= 1e6) return `$${(n/1e6).toFixed(2)}M`;
+      return `$${n.toLocaleString()}`;
+    };
+    const pct = (value) => {
+      if (value === null || value === undefined || value === "") return "—";
+      return `${(Number(value) * 100).toFixed(2)}%`;
+    };
+    const selected = (el) => Array.from(el.selectedOptions).map(o => o.value);
+    let ovChart, cmpChart, lastCompare = null;
+
+    document.querySelectorAll("#tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["overview","comparison","assistant","filings"].forEach((id) => {
+          document.getElementById(id).classList.toggle("hidden", id !== btn.dataset.tab);
+        });
+      });
+    });
+
+    async function api(path, options) {
+      const res = await fetch(path, options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || res.statusText);
+      return data;
+    }
+
+    async function loadOverview() {
+      const ticker = document.getElementById("ov-company").value;
+      const year = document.getElementById("ov-year").value;
+      const statement = document.getElementById("ov-statement").value;
+      const financials = await api(`/api/v1/companies/${ticker}/financials?period=${year}&statement=${statement}`);
+      const ratios = await api(`/api/v1/companies/${ticker}/ratios?periods=${year}&metrics=net_margin,free_cash_flow`);
+      const series = await api(`/api/v1/companies/${ticker}/series?metric=revenue&periods=2021,2022,2023,2024,2025`);
+
+      const revenue = financials.lines?.revenue || {};
+      const net = financials.lines?.net_income || {};
+      const margin = ratios.cells?.find(c => c.metric === "net_margin") || {};
+      const fcf = ratios.cells?.find(c => c.metric === "free_cash_flow") || {};
+      document.getElementById("kpi-revenue").textContent = money(revenue.value);
+      document.getElementById("kpi-revenue-meta").textContent = revenue.period_end ? `Period end ${revenue.period_end}` : (revenue.warning || "");
+      document.getElementById("kpi-net").textContent = money(net.value);
+      document.getElementById("kpi-net-meta").textContent = net.fact_id ? `fact_id ${net.fact_id}` : (net.warning || "");
+      document.getElementById("kpi-margin").textContent = pct(margin.value);
+      document.getElementById("kpi-margin-meta").textContent = margin.status || "";
+      document.getElementById("kpi-fcf").textContent = money(fcf.value);
+      document.getElementById("kpi-fcf-meta").textContent = fcf.status === "missing" ? (fcf.warning || "missing") : "";
+
+      const tbody = document.querySelector("#ov-table tbody");
+      tbody.innerHTML = "";
+      Object.entries(financials.lines || {}).forEach(([name, row]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${name}</td><td>${row.value == null ? "—" : money(row.value)}</td><td>${row.period_end || "—"}</td><td>${row.fact_id ?? "—"}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      const labels = series.points.map(p => p.fiscal_year);
+      const values = series.points.map(p => p.value == null ? null : Number(p.value) / 1e9);
+      if (ovChart) ovChart.destroy();
+      ovChart = new Chart(document.getElementById("ov-chart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: `${ticker} revenue ($B)`,
+            data: values,
+            borderColor: "#0f6e56",
+            backgroundColor: "rgba(15,110,86,0.12)",
+            tension: 0.25,
+            spanGaps: true
+          }]
+        },
+        options: { plugins: { legend: { display: true } }, scales: { y: { title: { display: true, text: "$ billions" } } } }
+      });
+    }
+
+    async function loadCompare() {
+      const payload = {
+        companies: selected(document.getElementById("cmp-companies")),
+        metrics: selected(document.getElementById("cmp-metrics")),
+        periods: selected(document.getElementById("cmp-years")).map(Number)
+      };
+      lastCompare = await api("/api/v1/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const tbody = document.querySelector("#cmp-table tbody");
+      tbody.innerHTML = "";
+      (lastCompare.cells || []).forEach((cell) => {
+        const shown = ["net_margin","gross_margin","operating_margin","revenue_growth"].includes(cell.metric)
+          ? pct(cell.value) : money(cell.value);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${cell.ticker}</td><td>${cell.metric}</td><td>${cell.fiscal_year}</td><td>${cell.value == null ? "—" : shown}</td><td>${cell.status}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("cmp-warnings").textContent = (lastCompare.warnings || []).join(" · ");
+
+      const metric = payload.metrics[0];
+      const years = payload.periods;
+      const datasets = payload.companies.map((ticker, idx) => {
+        const color = idx === 0 ? "#0f6e56" : "#b45309";
+        return {
+          label: ticker,
+          backgroundColor: color,
+          data: years.map((year) => {
+            const cell = (lastCompare.cells || []).find(c => c.ticker === ticker && c.metric === metric && c.fiscal_year === year);
+            if (!cell || cell.value == null) return null;
+            return ["net_margin","gross_margin","operating_margin","revenue_growth"].includes(metric)
+              ? Number(cell.value) * 100
+              : Number(cell.value) / 1e9;
+          })
+        };
+      });
+      if (cmpChart) cmpChart.destroy();
+      cmpChart = new Chart(document.getElementById("cmp-chart"), {
+        type: "bar",
+        data: { labels: years, datasets },
+        options: {
+          plugins: { legend: { display: true } },
+          scales: { y: { title: { display: true, text: ["net_margin","gross_margin","operating_margin","revenue_growth"].includes(metric) ? "percent" : "$ billions" } } }
+        }
+      });
+    }
+
+    function exportCsv() {
+      if (!lastCompare) return;
+      const rows = [["ticker","metric","fiscal_year","value","status","period_end"]];
+      (lastCompare.cells || []).forEach((cell) => {
+        rows.push([cell.ticker, cell.metric, cell.fiscal_year, cell.value ?? "", cell.status, cell.period_end ?? ""]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "finsight-compare.csv"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function ask() {
+      const question = document.getElementById("ask-q").value;
+      document.getElementById("ask-answer").textContent = "Working…";
+      const data = await api("/api/v1/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      document.getElementById("ask-answer").textContent = data.answer;
+      document.getElementById("ask-meta").textContent =
+        `verification=${data.verification_status} · tools=${(data.tools_used || []).join(", ")}`;
+    }
+
+    async function loadFilings() {
+      const ticker = document.getElementById("fil-company").value;
+      const form = document.getElementById("fil-form").value;
+      const q = document.getElementById("fil-query").value.trim();
+      const qs = new URLSearchParams();
+      if (ticker) qs.set("ticker", ticker);
+      if (form) qs.set("form", form);
+      const filings = await api(`/api/v1/filings?${qs.toString()}`);
+      const tbody = document.querySelector("#fil-table tbody");
+      tbody.innerHTML = "";
+      (filings.filings || []).forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row.ticker}</td><td>${row.form}</td><td>${row.fiscal_year ?? "—"}</td><td>${row.filed_at ?? "—"}</td><td><a href="${row.source_url}" target="_blank" rel="noreferrer">SEC</a></td>`;
+        tbody.appendChild(tr);
+      });
+      const hits = document.getElementById("fil-hits");
+      hits.innerHTML = "";
+      if (!q) {
+        hits.innerHTML = `<div class="muted">Enter a disclosure query to search indexed passages.</div>`;
+        return;
+      }
+      const payload = { query: q, limit: 5 };
+      if (ticker) payload.companies = [ticker];
+      const result = await api("/api/v1/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      (result.passages || []).forEach((p) => {
+        const div = document.createElement("div");
+        div.innerHTML = `<strong>${p.ticker} · ${p.section} · ${p.form}</strong>
+          <div class="muted">${p.accession}</div>
+          <div>${p.excerpt}</div>
+          <div><a href="${p.source_url}" target="_blank" rel="noreferrer">Open filing</a></div>`;
+        hits.appendChild(div);
+      });
+    }
+
+    document.getElementById("ov-load").addEventListener("click", () => loadOverview().catch(err => alert(err.message)));
+    document.getElementById("cmp-load").addEventListener("click", () => loadCompare().catch(err => alert(err.message)));
+    document.getElementById("cmp-csv").addEventListener("click", exportCsv);
+    document.getElementById("ask-run").addEventListener("click", () => ask().catch(err => alert(err.message)));
+    document.getElementById("fil-load").addEventListener("click", () => loadFilings().catch(err => alert(err.message)));
+    document.querySelectorAll("[data-example]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("ask-q").value = btn.dataset.example;
+      });
+    });
+
+    loadOverview().catch(err => console.error(err));
+  </script>
+</body>
+</html>

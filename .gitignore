@@ -1,0 +1,28 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+*.log
+
+# Raw SEC downloads and local extracts are large and are not source.
+data/raw/
+data/processed/
+data/financial-statement-data-sets/
+
+# Keep evaluation JSONL and published figures; ignore transient demo dumps.
+/tmp/
+
+.DS_Store
+.idea/
+.vscode/
+
+*.egg-info/
+src/*.egg-info/
